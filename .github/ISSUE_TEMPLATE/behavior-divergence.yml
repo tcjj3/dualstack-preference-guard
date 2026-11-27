@@ -1,0 +1,60 @@
+name: Address-family behavior divergence
+description: Report a tool/runtime that does not follow the expected resolver family order
+title: "[behavior] "
+labels: ["behavior-divergence"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please distinguish resolver ordering from the family that actually connected. A DNS answer alone is not enough.
+  - type: input
+    id: component
+    attributes:
+      label: Component and version
+      placeholder: "curl 8.14.1-2+deb13u7"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS / distribution
+      placeholder: "Debian 13 (trixie), amd64"
+    validations:
+      required: true
+  - type: dropdown
+    id: dualstack
+    attributes:
+      label: Independent connectivity check
+      options:
+        - Both IPv4 and IPv6 work
+        - IPv4 works, IPv6 does not
+        - IPv6 works, IPv4 does not
+        - Unknown / not tested
+    validations:
+      required: true
+  - type: textarea
+    id: resolver
+    attributes:
+      label: Resolver order
+      description: Paste `dspg audit` resolver order or equivalent getaddrinfo output.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual connection behavior
+      description: Include the connected remote IP/family, not only DNS records.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Relevant environment
+      description: Proxy, VPN, container, custom resolver, tunnel, runtime flags, build tags, etc.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      render: shell
+    validations:
+      required: true

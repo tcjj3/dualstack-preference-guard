@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cmd="${1:-help}"; [[ $# -gt 0 ]] && shift || true
+case "$cmd" in
+ audit) exec "$ROOT/tests/audit.sh" "$@";;
+ apply-gai) exec "$ROOT/fixes/gai_ipv4_preferred.sh" apply "$@";;
+ restore-gai) exec "$ROOT/fixes/gai_ipv4_preferred.sh" restore "$@";;
+ fix-curl) exec "$ROOT/fixes/fix_curl_debian.sh" "$@";;
+ go-cgo) exec "$ROOT/fixes/go_cgo_wrapper.sh" "$@";;
+ help|-h|--help)
+ cat <<'HELP'
+DualStackPreferenceGuard (DSPG)
+
+Commands:
+  dspg audit [--url URL] [--json FILE]   Compare runtime behavior with system resolver order
+  dspg apply-gai                         Safely apply IPv4-preferred / IPv6-fallback gai.conf
+  dspg restore-gai                       Restore the pre-DSPG gai.conf state
+  dspg fix-curl [options]                Patch/rebuild Debian curl to respect resolver order
+  dspg go-cgo COMMAND [ARGS...]          Run a Go binary with GODEBUG=netdns=cgo
+
+DSPG never disables IPv6 as part of its normal policy.
+HELP
+ ;;
+ *) echo "Unknown command: $cmd" >&2; exec "$0" help; exit 2;;
+esac

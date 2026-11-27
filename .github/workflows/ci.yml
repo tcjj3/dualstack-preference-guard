@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax-and-probes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          find bin fixes tests legacy -type f -name '*.sh' -o -path 'bin/dspg' | while read -r f; do bash -n "$f"; done
+      - name: Python syntax
+        run: python3 -m py_compile probes/resolver_order.py
+      - name: Go probe compile
+        run: go build -o /tmp/dspg-go-probe probes/go_socket.go
+      - name: Java probe compile
+        run: javac -d /tmp probes/Probe.java
+      - name: Rust probe compile
+        run: rustc probes/rust_socket.rs -o /tmp/dspg-rust-probe
